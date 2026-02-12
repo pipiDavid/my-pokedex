@@ -17,11 +17,14 @@ interface Pokemon {
 function App() {
   const [pokemon, setPokemon] = useState<Pokemon[]>([])
   const [page, setPage] = useState(0)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setLoading(true)
         setPokemon([])
+  
         const response = await fetch(`${API_URL}pokemon?limit=${limit}&offset=${page * limit}`)
         const data = await response.json()
 
@@ -44,22 +47,33 @@ function App() {
       } catch (error) {
         console.error('Error buscando Pokes:', error)
 
+     
+      } finally {
+        setLoading(false)
       }
-    }
+    } 
     fetchData()
   }, [page])
-
+  
+  
   return (
+    
     <div className="bg-emerald-50 p-8 min-h-screen">
-      <h1 className="text-center text-3xl font-bold mb-8" >POKEDEX</h1>
+      <h1 className="text-center text-3xl font-bold mb-8 bitcount-title" >POKEDEX</h1>
+      {loading && (
+        <div className="flex justify-center items-center ">
+          <span className="loader"></span>
+        </div>
+      )}
 
-      <div className="bg-emerald-50 xl grid grid-cols-2 md:grid-cols-4 gap-5 rounded-xl p-10 min-w-64">
+      <div className="bg-emerald-50 xl grid grid-cols-2 md:grid-cols-4 gap-5 rounded-xl p-10 min-w-64 ">
+        
         {pokemon.map(p => (
           <div className='flex flex-col bg-sky-100 text-center rounded-xl content-center hover:shadow-xl pb-6  transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-105 '
             key={p.name}> 
             <img className='content-center m-5  bg-radial from-amber-50% to-blue-500 rounded-xl ' src={p.image} alt={p.name} />
-            <p className="font-bold text-black ">{p.name}</p>
-            <p className="font-bold text-black">{p.type}</p>
+            <p className="font-bold text-black bitcount-title">{p.name}</p>
+            <p className="font-bold text-black bitcount-title">{p.type}</p>
 
           </div>
 
@@ -67,11 +81,11 @@ function App() {
 
       </div>
       <div className="flex justify-center items-center gap-6 mt-8  w-full">
-        <button className='bg-black rounded-xl text-white px-6 py-3 disabled:opacity-50  transition-all duration-300 hover: shadow-xl hover:-translate-y-1'
+        <button className='bg-black rounded-xl text-white px-6 py-3 disabled:opacity-50  transition-all duration-300 hover: shadow-xl hover:-translate-y-1 bitcount-title'
           onClick={() => setPage(page - 1)} disabled={page === 0}>Prev</button>
-        <span className="bg-black rounded-xl text-white px-6  py-3 font-semibold"
+        <span className="bg-black rounded-xl text-white px-6  py-3 font-semibold bitcount-title"
         >Page: {page + 1}</span>
-        <button className="bg-black rounded-xl px-6 py-3 text-white transition-all duration-300 hover: shadow-xl hover:-translate-y-1"
+        <button className="bg-black rounded-xl px-6 py-3 text-white transition-all duration-300 hover: shadow-xl hover:-translate-y-1 bitcount-title"
           onClick={() => setPage(page + 1)}>Next</button>
       </div>
 
